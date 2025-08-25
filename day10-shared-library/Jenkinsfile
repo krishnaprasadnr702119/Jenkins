@@ -1,0 +1,53 @@
+// Example of a Jenkins shared library
+// Assume the shared library has been configured in Jenkins
+
+@Library('my-shared-library') _
+
+pipeline {
+    agent any
+    
+    stages {
+        stage('Using Shared Library') {
+            steps {
+                // Call a function from the shared library
+                script {
+                    def result = sayHello('Jenkins User')
+                    echo "Function returned: ${result}"
+                    
+                    // Using a custom step defined in the shared library
+                    customBuildStep()
+                    
+                    // Using a shared pipeline
+                    customPipeline()
+                }
+            }
+        }
+    }
+}
+
+// Example of what the shared library might contain:
+// In vars/sayHello.groovy:
+// def call(String name) {
+//     echo "Hello, ${name}!"
+//     return "Greeting sent to ${name}"
+// }
+//
+// In vars/customBuildStep.groovy:
+// def call() {
+//     sh 'echo "Running custom build step"'
+//     sh 'mvn clean package'
+// }
+//
+// In vars/customPipeline.groovy:
+// def call() {
+//     pipeline {
+//         agent any
+//         stages {
+//             stage('Shared Pipeline Stage') {
+//                 steps {
+//                     echo 'This is a reusable pipeline'
+//                 }
+//             }
+//         }
+//     }
+// }

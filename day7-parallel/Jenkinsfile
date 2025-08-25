@@ -1,0 +1,34 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Parallel Stages') {
+            parallel {
+                stage('Test on Chrome') {
+                    steps {
+                        echo 'Running tests on Chrome...'
+                        sleep 5
+                    }
+                }
+                stage('Test on Firefox') {
+                    steps {
+                        echo 'Running tests on Firefox...'
+                        sleep 3
+                    }
+                }
+                stage('Test on Edge') {
+                    steps {
+                        echo 'Running tests on Edge...'
+                        sleep 4
+                    }
+                }
+            }
+        }
+        
+        stage('Results') {
+            steps {
+                echo 'All browser tests completed'
+            }
+        }
+    }
+}

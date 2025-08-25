@@ -1,0 +1,53 @@
+// Example of a Jenkins pipeline with input parameters
+pipeline {
+    agent any
+    
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building the application...'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                echo 'Running tests...'
+            }
+        }
+        
+        stage('Deployment Approval') {
+            steps {
+                // Wait for user input before proceeding
+                input message: 'Deploy to production?', ok: 'Deploy'
+                echo 'Deployment approved!'
+            }
+        }
+        
+        stage('Deploy') {
+            steps {
+                echo 'Deploying to production environment...'
+            }
+        }
+    }
+    
+    // Example of timeout and retry
+    stages {
+        stage('Timeout Example') {
+            options {
+                timeout(time: 1, unit: 'HOURS') // Set timeout for this stage
+            }
+            steps {
+                echo 'This stage will timeout after 1 hour if not complete'
+            }
+        }
+        
+        stage('Retry Example') {
+            steps {
+                retry(3) { // Try this block up to 3 times
+                    echo 'Attempting flaky operation...'
+                    // Some potentially failing operation
+                }
+            }
+        }
+    }
+}

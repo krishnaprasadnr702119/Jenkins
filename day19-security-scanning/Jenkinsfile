@@ -1,0 +1,88 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Security Scanning') {
+            parallel {
+                stage('SAST - Static Application Security Testing') {
+                    steps {
+                        echo 'Running SonarQube scan for code quality and security issues'
+                        sh '''
+                        echo "Would run: sonar-scanner \\
+                            -Dsonar.projectKey=example-project \\
+                            -Dsonar.sources=. \\
+                            -Dsonar.host.url=http://sonarqube:9000 \\
+                            -Dsonar.login=myAuthToken"
+                        '''
+                        
+                        echo 'Running OWASP Dependency-Check for vulnerable dependencies'
+                        sh '''
+                        echo "Would run: dependency-check \\
+                            --project "Example Project" \\
+                            --scan . \\
+                            --format "HTML" \\
+                            --out reports/dependency-check"
+                        '''
+                    }
+                }
+                
+                stage('DAST - Dynamic Application Security Testing') {
+                    steps {
+                        echo 'Running OWASP ZAP for dynamic security testing'
+                        sh '''
+                        echo "Would run: zap-cli quick-scan --self-contained \\
+                            --start-options '-config api.disablekey=true' \\
+                            --spider https://example.com \\
+                            --ajax-spider \\
+                            --active-scan \\
+                            --recursive \\
+                            --report reports/zap-report.html"
+                        '''
+                    }
+                }
+                
+                stage('Container Security Scanning') {
+                    steps {
+                        echo 'Running Trivy for container vulnerability scanning'
+                        sh '''
+                        echo "Would run: trivy image example/node-app:${BUILD_NUMBER} \\
+                            --format json \\
+                            --output reports/trivy-results.json"
+                        '''
+                    }
+                }
+            }
+        }
+        
+        stage('Security Gates') {
+            steps {
+                script {
+                    echo 'Checking security scan results against quality gates'
+                    
+                    // Example of checking SonarQube quality gate
+                    sh '''
+                    echo "Would run: curl -u myAuthToken: \\
+                        "http://sonarqube:9000/api/qualitygates/project_status?projectKey=example-project" \\
+                        | jq -r '.projectStatus.status'"
+                    '''
+                    
+                    // Example of checking vulnerability thresholds
+                    sh '''
+                    echo "Would run: if grep -q \\"HIGH\\" reports/trivy-results.json; then \\
+                        echo \\"High vulnerabilities found, failing build\\"; \\
+                        exit 1; \\
+                    fi"
+                    '''
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            // Publish security reports
+            echo 'Publishing security reports'
+            sh 'echo "Would publish security reports to a dashboard"'
+        }
+    }
+}

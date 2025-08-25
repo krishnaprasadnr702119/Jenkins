@@ -1,0 +1,33 @@
+pipeline {
+    agent any
+    
+    triggers {
+        // Run every day at midnight
+        cron('0 0 * * *')
+        
+        // Poll SCM every 15 minutes
+        pollSCM('H/15 * * * *')
+        
+        // Trigger on upstream projects
+        upstream(upstreamProjects: 'project-a,project-b', threshold: hudson.model.Result.SUCCESS)
+    }
+    
+    stages {
+        stage('Build') {
+            steps {
+                echo "Building after trigger at ${new Date()}"
+            }
+        }
+    }
+    
+    options {
+        // Discard old builds
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        
+        // Set timeout for the entire pipeline
+        timeout(time: 1, unit: 'HOURS')
+        
+        // Don't run concurrent builds
+        disableConcurrentBuilds()
+    }
+}

@@ -1,0 +1,50 @@
+// Example of a conditional stage execution
+pipeline {
+    agent any
+    
+    environment {
+        DEPLOY_TO_PROD = 'false'
+    }
+    
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building the application...'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                echo 'Running tests...'
+            }
+        }
+        
+        stage('Deploy to Staging') {
+            steps {
+                echo 'Deploying to staging environment...'
+            }
+        }
+        
+        stage('Deploy to Production') {
+            when {
+                expression { env.DEPLOY_TO_PROD == 'true' }
+            }
+            steps {
+                echo 'Deploying to production environment...'
+                // This stage only runs when DEPLOY_TO_PROD is 'true'
+            }
+        }
+        
+        stage('Conditional Stage with Multiple Conditions') {
+            when {
+                allOf {
+                    branch 'main'
+                    environment name: 'DEPLOY_TO_PROD', value: 'true'
+                }
+            }
+            steps {
+                echo 'This stage runs only on main branch when DEPLOY_TO_PROD is true'
+            }
+        }
+    }
+}

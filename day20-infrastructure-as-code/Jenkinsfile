@@ -1,0 +1,109 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Infrastructure as Code') {
+            steps {
+                // Create a simple Terraform configuration
+                writeFile file: 'main.tf', text: '''
+provider "aws" {
+  region = "us-west-2"
+}
+
+resource "aws_instance" "example" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t2.micro"
+  
+  tags = {
+    Name = "example-instance"
+    Environment = "dev"
+  }
+}
+
+output "instance_id" {
+  value = aws_instance.example.id
+}
+'''
+                
+                // Create a simple Terraform variables file
+                writeFile file: 'terraform.tfvars', text: '''
+region = "us-west-2"
+instance_type = "t2.micro"
+'''
+                
+                // Initialize Terraform
+                sh '''
+                echo "Would run: terraform init"
+                '''
+                
+                // Validate Terraform configuration
+                sh '''
+                echo "Would run: terraform validate"
+                '''
+                
+                // Generate and show execution plan
+                sh '''
+                echo "Would run: terraform plan -out=tfplan"
+                '''
+                
+                // Apply the changes (with approval from input step)
+                input message: 'Apply Terraform changes?'
+                sh '''
+                echo "Would run: terraform apply tfplan"
+                '''
+            }
+        }
+        
+        stage('Configuration Management') {
+            steps {
+                // Create a simple Ansible playbook
+                writeFile file: 'playbook.yml', text: '''
+---
+- name: Configure server
+  hosts: all
+  become: true
+  
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+    
+    - name: Install required packages
+      package:
+        name:
+          - nginx
+          - docker.io
+        state: present
+    
+    - name: Start and enable services
+      service:
+        name: "{{ item }}"
+        state: started
+        enabled: yes
+      loop:
+        - nginx
+        - docker
+'''
+                
+                // Run Ansible playbook
+                sh '''
+                echo "Would run: ansible-playbook -i inventory playbook.yml"
+                '''
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo 'Infrastructure provisioned and configured successfully!'
+        }
+        failure {
+            echo 'Infrastructure provisioning or configuration failed'
+            // Cleanup in case of failure
+            sh '''
+            echo "Would run: terraform destroy -auto-approve"
+            '''
+        }
+    }
+}

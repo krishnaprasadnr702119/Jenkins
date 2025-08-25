@@ -1,0 +1,45 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Archive Artifacts') {
+            steps {
+                // Example of creating files to archive
+                sh '''
+                mkdir -p build/reports
+                echo "Test report content" > build/reports/test-report.txt
+                echo "Coverage report content" > build/reports/coverage-report.txt
+                '''
+                
+                // Archive the files
+                archiveArtifacts artifacts: 'build/reports/*.txt', fingerprint: true
+            }
+        }
+        
+        stage('JUnit Reports') {
+            steps {
+                // Example of generating JUnit XML report
+                sh '''
+                mkdir -p build/test-results
+                cat > build/test-results/junit.xml << 'EOL'
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Sample Test Suite" tests="3" errors="0" failures="1" skipped="0">
+    <testcase name="testSuccessful1" classname="SampleTest">
+    </testcase>
+    <testcase name="testSuccessful2" classname="SampleTest">
+    </testcase>
+    <testcase name="testFailure" classname="SampleTest">
+      <failure message="Test failed">Some assertion failed</failure>
+    </testcase>
+  </testsuite>
+</testsuites>
+EOL
+                '''
+                
+                // Publish JUnit test results
+                junit 'build/test-results/*.xml'
+            }
+        }
+    }
+}

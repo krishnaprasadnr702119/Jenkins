@@ -1,0 +1,74 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Docker Build and Push') {
+            steps {
+                // Create a simple Dockerfile
+                writeFile file: 'Dockerfile', text: '''
+FROM node:14-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["npm", "start"]
+'''
+                
+                // Create a simple package.json
+                writeFile file: 'package.json', text: '''
+{
+  "name": "docker-app",
+  "version": "1.0.0",
+  "description": "Sample app for Jenkins",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \\"Error: no test specified\\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^4.17.1"
+  }
+}
+'''
+                
+                // Create a simple server.js
+                writeFile file: 'server.js', text: '''
+const express = require('express');
+const app = express();
+const port = 3000;
+
+app.get('/', (req, res) => {
+  res.send('Hello from Docker container!');
+});
+
+app.listen(port, () => {
+  console.log(`App listening at http://localhost:${port}`);
+});
+'''
+                
+                // Build and push Docker image
+                script {
+                    def imageName = "example/node-app:${env.BUILD_NUMBER}"
+                    
+                    // Build Docker image
+                    sh "echo 'Would run: docker build -t ${imageName} .'"
+                    // In a real pipeline, you would do:
+                    // sh "docker build -t ${imageName} ."
+                    
+                    // Login to Docker registry
+                    withCredentials([string(credentialsId: 'docker-hub-password', variable: 'DOCKER_PASSWORD')]) {
+                        sh 'echo "Would run: docker login -u exampleuser -p $DOCKER_PASSWORD"'
+                        // In a real pipeline, you would do:
+                        // sh 'docker login -u exampleuser -p $DOCKER_PASSWORD'
+                    }
+                    
+                    // Push Docker image
+                    sh "echo 'Would run: docker push ${imageName}'"
+                    // In a real pipeline, you would do:
+                    // sh "docker push ${imageName}"
+                }
+            }
+        }
+    }
+}

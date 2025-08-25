@@ -1,0 +1,21 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Learn Jenkins Pipeline",
+			"type": "shell",
+			"command": "echo 'Start learning Jenkins Pipeline!' && echo 'Refer to official docs: https://www.jenkins.io/doc/book/pipeline/'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Jenkins Pipeline Learning Plan",
+			"type": "shell",
+			"command": "echo 'Jenkins Pipeline 10-Day Learning Plan created!' && echo 'See jenkins-pipeline-10-day-plan.md for the complete guide.' && echo 'Each day has example Jenkinsfiles in separate folders.'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

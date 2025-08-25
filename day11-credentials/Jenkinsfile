@@ -1,0 +1,24 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Load Credentials') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'api-token', variable: 'API_TOKEN'),
+                    usernamePassword(credentialsId: 'database-credentials', usernameVariable: 'DB_USER', passwordVariable: 'DB_PASS')
+                ]) {
+                    echo "Using API token: ${API_TOKEN.substring(0,3)}****"
+                    echo "Using database credentials for user: ${DB_USER}"
+                    
+                    // Example of using credentials in a shell script
+                    sh '''
+                        echo "Running script with credentials..."
+                        # The credentials are available as environment variables
+                        # Never echo the actual credentials in a real pipeline
+                    '''
+                }
+            }
+        }
+    }
+}

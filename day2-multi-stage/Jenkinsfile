@@ -1,0 +1,24 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building the application...'
+                sh 'echo "Command to compile code would go here"'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Testing the application...'
+                sh 'echo "Command to run tests would go here"'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying the application...'
+                sh 'echo "Command to deploy application would go here"'
+            }
+        }
+    }
+}

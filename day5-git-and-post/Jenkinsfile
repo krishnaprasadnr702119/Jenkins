@@ -1,0 +1,35 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                // Checkout code from Git repository
+                git url: 'https://github.com/example/repo.git', branch: 'main'
+                
+                // Alternative way using checkout SCM
+                // checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                echo 'Building...'
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo 'Build successful! Notify the team...'
+        }
+        failure {
+            echo 'Build failed! Send alerts...'
+        }
+        always {
+            echo 'Always executed regardless of build result'
+            // Clean up workspace
+            cleanWs()
+        }
+    }
+}

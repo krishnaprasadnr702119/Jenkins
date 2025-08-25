@@ -1,0 +1,76 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Kubernetes Deployment') {
+            steps {
+                // Create a simple Kubernetes deployment YAML
+                writeFile file: 'kubernetes/deployment.yaml', text: '''
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app
+  labels:
+    app: sample-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sample-app
+  template:
+    metadata:
+      labels:
+        app: sample-app
+    spec:
+      containers:
+      - name: sample-app
+        image: example/node-app:${BUILD_NUMBER}
+        ports:
+        - containerPort: 3000
+        resources:
+          limits:
+            cpu: "0.5"
+            memory: "512Mi"
+          requests:
+            cpu: "0.2"
+            memory: "256Mi"
+'''
+                
+                // Create a simple Kubernetes service YAML
+                writeFile file: 'kubernetes/service.yaml', text: '''
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-app
+spec:
+  selector:
+    app: sample-app
+  ports:
+  - port: 80
+    targetPort: 3000
+  type: LoadBalancer
+'''
+                
+                // Deploy to Kubernetes
+                script {
+                    // Set Kubernetes context
+                    sh 'echo "Would run: kubectl config use-context my-cluster"'
+                    // In a real pipeline, you would do:
+                    // sh 'kubectl config use-context my-cluster'
+                    
+                    // Apply Kubernetes manifests
+                    sh 'echo "Would run: kubectl apply -f kubernetes/deployment.yaml"'
+                    sh 'echo "Would run: kubectl apply -f kubernetes/service.yaml"'
+                    // In a real pipeline, you would do:
+                    // sh 'kubectl apply -f kubernetes/deployment.yaml'
+                    // sh 'kubectl apply -f kubernetes/service.yaml'
+                    
+                    // Wait for deployment to complete
+                    sh 'echo "Would run: kubectl rollout status deployment/sample-app"'
+                    // In a real pipeline, you would do:
+                    // sh 'kubectl rollout status deployment/sample-app'
+                }
+            }
+        }
+    }
+}

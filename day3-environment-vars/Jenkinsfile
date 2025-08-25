@@ -1,0 +1,26 @@
+pipeline {
+    agent any
+    
+    environment {
+        // Global environment variables
+        GLOBAL_VAR = 'This is a global variable'
+        BUILD_NUMBER = "${env.BUILD_NUMBER}"
+    }
+    
+    stages {
+        stage('Environment Variables') {
+            environment {
+                // Stage-specific environment variables
+                STAGE_VAR = 'This is a stage-specific variable'
+            }
+            steps {
+                echo "Global variable: ${GLOBAL_VAR}"
+                echo "Stage variable: ${STAGE_VAR}"
+                echo "Jenkins-provided variable (build number): ${BUILD_NUMBER}"
+                
+                // Print all environment variables
+                sh 'printenv | sort'
+            }
+        }
+    }
+}
